@@ -41,11 +41,11 @@ try {
   assert.equal(await f.run("return (await navigator.hid.getDevices()).length"), n, "remembered after reload");
   await f.run("await (await navigator.hid.getDevices())[0].open()");
   f.setState({ ...f.state(), grants: [] });
-  await sleep(1500);
+  await sleep(2000);
   assert.equal(await f.run("return (await navigator.hid.getDevices()).length"), 0, "removing access in the app works at once");
 
   f.setState({ sites: {}, grants: [] });
-  await sleep(1500);
+  await sleep(2000);
   await f.go(site);
   assert.equal(await f.run("return 'hid' in navigator"), false, "sites that are off are untouched");
   console.log("PASS");

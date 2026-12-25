@@ -4,7 +4,7 @@
 use crate::{
     blocklist::Kind,
     hid::{Hid, Interface, OpenDevice},
-    state::{self, Grant},
+    state::{self, Finding, Grant, Report},
 };
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
@@ -90,7 +90,42 @@ impl Host {
         Ok(())
     }
 
+    /// Messages about pages and speed, sent by the helper itself and not on behalf of a site.
+    fn helper_message(&mut self, cmd: &str, m: &Value) -> Result<bool, &'static str> {
+        match cmd {
+            "report" => {
+                let url = m["url"].as_str().ok_or("TypeError")?;
+                let host = state::host_of(url).ok_or("TypeError")?;
+                let short = |v: &Value| v.as_str().unwrap_or("").chars().take(300).collect::<String>();
+                let findings = m["findings"].as_array().ok_or("TypeError")?.iter().take(20);
+                let findings =
+                    findings.map(|f| Finding { kind: short(&f["kind"]), detail: short(&f["detail"]) }).collect();
+                let report = Report { url: url.chars().take(500).collect(), findings };
+                self.save(|s| {
+                    s.reports.insert(host.clone(), report);
+                    s.show = Some(host);
+                })?;
+                open_window();
+            }
+            "measured" => {
+                let ms = m["results"].as_object().ok_or("TypeError")?;
+                let ms = ms.iter().take(10).filter_map(|(k, v)| Some((k.clone(), v.as_u64()?.try_into().ok()?)));
+                let ms = ms.collect();
+                self.save(|s| {
+                    s.measures.push(ms);
+                    let extra = s.measures.len().saturating_sub(10);
+                    s.measures.drain(..extra);
+                })?;
+            }
+            _ => return Ok(false),
+        }
+        Ok(true)
+    }
+
     fn handle(&mut self, m: &Value) -> Reply {
+        if self.helper_message(m["cmd"].as_str().ok_or("TypeError")?, m)? {
+            return Ok(Value::Null);
+        }
         let session = m["session"].as_u64().ok_or("TypeError")?;
         let cmd = m["cmd"].as_str().ok_or("TypeError")?;
         if cmd == "hello" {
@@ -207,8 +242,15 @@ impl Host {
         if let Ok(new) = state::load()
             && new != self.state
         {
-            self.state = new;
-            emit(json!({ "event": "sites", "sites": self.state.sites }));
+            let old = std::mem::replace(&mut self.state, new);
+            if old.sites != self.state.sites {
+                emit(json!({ "event": "sites", "sites": self.state.sites }));
+            }
+            if let Some(r) = &self.state.request
+                && old.request.as_ref().map(|o| o.id) != Some(r.id)
+            {
+                emit(json!({ "event": r.kind, "url": r.url }));
+            }
             for s in self.sessions.values_mut() {
                 let on = site_enabled(&self.state, &s.origin);
                 s.open.retain(|d, _| {
@@ -239,13 +281,35 @@ impl Host {
     }
 }
 
+/// Opens the app window, unless one is open already: that one notices `State::show` by itself.
+fn open_window() {
+    use std::os::windows::process::CommandExt;
+    const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000; // Firefox ends our whole job when it closes
+    if std::env::var_os("WEBFIXER_NO_WINDOW").is_some() || !matches!(state::claim("window.lock"), Ok(Some(_))) {
+        return;
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        let _ = std::process::Command::new(exe)
+            .creation_flags(CREATE_BREAKAWAY_FROM_JOB)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn();
+    }
+}
+
 pub fn run() -> io::Result<()> {
-    let host = Host {
-        hid: Hid::new().map_err(io::Error::other)?,
-        sessions: HashMap::new(),
-        state: state::load()?,
-    };
-    emit(json!({ "event": "sites", "sites": host.state.sites }));
+    // Lets the window show that Firefox is connected. The window tests this lock itself, so try more than once.
+    let _running = (0..10).find_map(|_| {
+        state::claim("host.lock").ok().flatten().or_else(|| {
+            std::thread::sleep(Duration::from_millis(30));
+            None
+        })
+    });
+    let state = state::load()?;
+    // Before the slower device scan, so pages opened right at startup get their fixes.
+    emit(json!({ "event": "sites", "sites": state.sites }));
+    let host = Host { hid: Hid::new().map_err(io::Error::other)?, sessions: HashMap::new(), state };
     let host = Arc::new(Mutex::new(host));
 
     let ticker = host.clone();

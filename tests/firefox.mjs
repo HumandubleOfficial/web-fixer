@@ -15,23 +15,23 @@ export async function until(what, check, ms = 15000) {
   }
 }
 
-export async function firefox({ sites = {}, grants = [], prefs = {}, headless = true, helper = true } = {}) {
-  const root = mkdtempSync(join(tmpdir(), "webfixer-ff-"));
+export async function firefox({ sites = {}, grants = [], prefs = {}, headless = true, helper = true, reuse, browser = "C:/Program Files/Mozilla Firefox/firefox.exe" } = {}) {
+  const root = reuse ?? mkdtempSync(join(tmpdir(), "webfixer-ff-"));
   const profile = join(root, "profile"), appdata = join(root, "appdata"), local = join(root, "local");
   for (const d of [profile, join(appdata, "WebFixer"), local]) mkdirSync(d, { recursive: true });
   const stateFile = join(appdata, "WebFixer", "state.json");
   const setState = s => writeFileSync(stateFile, JSON.stringify(s));
-  setState({ sites, grants });
+  if (!reuse) setState({ sites, grants });
   const all = { "browser.shell.checkDefaultBrowser": false, "datareporting.policy.dataSubmissionEnabled": false,
     "browser.aboutwelcome.enabled": false, "app.update.disabledForTesting": true, "toolkit.telemetry.enabled": false, ...prefs };
-  writeFileSync(join(profile, "user.js"), Object.entries(all).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join("\n"));
+  if (!reuse) writeFileSync(join(profile, "user.js"), Object.entries(all).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join("\n"));
 
   // Registers a copy inside the throwaway folder. Put back afterwards if the app was installed for real.
-  const env = { ...process.env, APPDATA: appdata, LOCALAPPDATA: local, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1" }; // lets tests reach the picker window
+  const env = { ...process.env, APPDATA: appdata, LOCALAPPDATA: local, WEBFIXER_NO_WINDOW: "1", MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1" }; // lets tests reach the picker window
   const exe = resolve("target/debug/webfixer.exe");
   if (helper) execFileSync(exe, ["--install"], { env });
 
-  const ff = spawn("C:/Program Files/Mozilla Firefox/firefox.exe",
+  const ff = spawn(browser,
     ["-no-remote", "-profile", profile, "--remote-debugging-port", "0", ...(headless ? ["-headless"] : []), "about:blank"],
     { env, stdio: ["ignore", "ignore", "pipe"] });
   let log = "";
@@ -54,7 +54,7 @@ export async function firefox({ sites = {}, grants = [], prefs = {}, headless = 
   await send("session.new", { capabilities: {} });
   await send("session.subscribe", { events: ["log.entryAdded"] });
   if (helper) await send("webExtension.install", { extensionData: { type: "path", path: resolve("helper") } });
-  await sleep(1200); // the helper connects to the app and registers its scripts
+  if (helper) await sleep(3000); // the helper starts the app and registers its scripts
 
   const contexts = async () => (await send("browsingContext.getTree")).contexts;
   const page = (await contexts())[0].context;
@@ -67,7 +67,7 @@ export async function firefox({ sites = {}, grants = [], prefs = {}, headless = 
     return r.result.value === undefined ? undefined : JSON.parse(r.result.value);
   };
   return {
-    send, run, page, contexts, logs, setState, profile,
+    send, run, page, contexts, logs, setState, profile, root, appdata,
     state: () => JSON.parse(readFileSync(stateFile, "utf8")),
     go: url => send("browsingContext.navigate", { context: page, url, wait: "complete" }),
     click: async (selector, context = page) => {
@@ -76,7 +76,9 @@ export async function firefox({ sites = {}, grants = [], prefs = {}, headless = 
         { type: "pointerMove", x: Math.round(p[0]), y: Math.round(p[1]) }, { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] });
     },
     shot: async (file, context = page) => writeFileSync(file, Buffer.from((await send("browsingContext.captureScreenshot", { context })).data, "base64")),
-    async close() {
+    chrome: async code => run(code, (await send("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0].context),
+    async close({ keep = false } = {}) {
+      if (ff.exitCode !== null) return;
       await send("browser.close").catch(() => {});
       await Promise.race([new Promise(r => ff.on("exit", r)), sleep(8000)]);
       ff.kill();
@@ -84,7 +86,7 @@ export async function firefox({ sites = {}, grants = [], prefs = {}, headless = 
       const installed = join(process.env.LOCALAPPDATA, "WebFixer", "webfixer.exe");
       try { execFileSync(installed, ["--install"]); } catch { /* not installed for real */ }
       await sleep(500);
-      rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+      if (!keep) rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
     },
   };
 }

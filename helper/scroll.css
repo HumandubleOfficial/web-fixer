@@ -1,0 +1,3 @@
+/* Undoes a scroll lock left behind by a popup or cookie banner that never appeared. */
+html, body { overflow-y: auto !important; }
+body { position: static !important; }
