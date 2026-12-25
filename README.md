@@ -22,8 +22,14 @@ A Windows app that repairs websites that don't work in Firefox, and makes Firefo
 
 ## Set up
 
-1. Run `webfixer.exe`. It copies itself to `%LOCALAPPDATA%\WebFixer` and tells Firefox where it is. No admin rights needed.
-2. Add the helper to Firefox: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and pick `manifest.json` in `%LOCALAPPDATA%\WebFixer\helper`.
+You need 64-bit Windows 10 or 11 and Firefox 142 or newer from [mozilla.org](https://www.mozilla.org/firefox/). Nothing else has to be installed, and no admin rights are needed.
+
+1. Download `webfixer.exe` from the [latest release](https://github.com/HumandubleOfficial/web-fixer/releases/latest) and run it. It copies itself to `%LOCALAPPDATA%\WebFixer` and tells Firefox where it is.
+2. Add the helper to Firefox: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and pick `manifest.json` in `%LOCALAPPDATA%\WebFixer\helper`. Speed and safety settings work without this step.
+
+Windows may say it protected your PC, because the app isn't signed with a paid certificate. If you downloaded it from the release page above, choose **More info**, then **Run anyway**. You can also build it yourself.
+
+To update, run the new `webfixer.exe`, then restart Firefox and load the helper again.
 
 Firefox forgets a temporary add-on when it closes. Installing it for good needs a copy signed by Mozilla.
 
@@ -42,7 +48,7 @@ Web Fixer sends nothing to anyone. It has no accounts and no analytics. Site fix
 
 ## Limits
 
-- Windows only. Firefox from the Microsoft Store isn't supported.
+- Windows only. Firefox from the Microsoft Store isn't supported. There is no separate build for ARM PCs, and running this one there is untested.
 - WebUSB and Web Bluetooth aren't provided.
 - WebHID works in the page itself, not in frames from other sites or in workers.
 
@@ -58,9 +64,16 @@ node tests/hid.e2e.mjs        # WebHID in a throwaway Firefox
 node tests/sites.e2e.mjs      # site fixes and page check
 node tests/files.e2e.mjs      # file and folder windows
 node tests/tweaks.e2e.mjs     # tweaks and undo
+powershell -ExecutionPolicy Bypass -File tests/window.ps1 -exe target\debug\webfixer.exe  # opens the app
 node tests/gravastar.e2e.mjs  # live Gravastar site, needs the keyboard
 node tests/speed.mjs          # tweak benchmark, run it alone
 npx web-ext lint --source-dir helper
 ```
 
 `src/` is the app and the program Firefox starts, `helper/` is the add-on, and `docs/design.md` explains the choices.
+
+GitHub builds and tests every change. To publish a version, update it in `Cargo.toml` and `helper/manifest.json`, then push a matching tag such as `v0.2.0`.
+
+## License
+
+[MIT](LICENSE). Web Fixer is not made or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.

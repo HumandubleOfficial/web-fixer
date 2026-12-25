@@ -105,7 +105,7 @@ Starting list. Check each pref still exists in Firefox 162 before including it.
 
 - A speed tweak ships only if it beats normal variation in testing. The rest are dropped.
 - **Measure** loads a few pages several times and compares medians. It says "no measurable difference" when that is the result.
-- **Health check** flags existing settings that slow Firefox or break sites: hardware acceleration off, `resistFingerprinting` on, or Mozilla's own site patches disabled. This PC is on Standard protection with no `user.js` or policies, so it starts clean.
+- **Health check** flags existing settings that slow Firefox or break sites: hardware acceleration off, `resistFingerprinting` on, or Mozilla's own site patches disabled.
 - **Never offered:** turning off Safe Browsing, certificate checks, updates or process isolation.
 
 ## Safety rules (required)
@@ -146,7 +146,7 @@ Starting list. Check each pref still exists in Firefox 162 before including it.
 ## Verification
 
 - `cargo test` and `node --test helper/` pass.
-- **Gravastar:** USB ID `1CA5:2201` is plugged into this PC and matches Gravastar's code. With the helper loaded temporarily in Firefox 162: turn the site on, connect, see settings load, change the lighting and change it back, unplug and replug. A site without a grant sees no devices.
+- **Gravastar:** With a Mercury V75 (USB `1CA5:2201`) plugged in and the helper loaded temporarily in Firefox 162: turn the site on, connect, see settings load, change the lighting and change it back, unplug and replug. A site without a grant sees no devices.
 - **Blocklist:** the host refuses the normal keyboard and mouse.
 - **Tweaks:** run on a throwaway profile first. Apply, start Firefox, confirm values in `about:config`, undo, and confirm `prefs.js` matches the original. Repeat with an existing custom `user.js`.
 - **Policies:** an existing `policies.json` keeps its other entries. The exception affects only the chosen site.

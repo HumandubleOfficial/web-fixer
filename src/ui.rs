@@ -724,7 +724,19 @@ pub fn run(problem: Option<String>) -> io::Result<()> {
     // Already open: that window comes forward when it sees `show`.
     let Some(claim) = state::claim("window.lock")? else { return Ok(()) };
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../helper/icon.png")).map_err(io::Error::other)?;
+    #[cfg(debug_assertions)] // lets a test draw as a PC without a graphics driver does
+    let wgpu_options = {
+        let mut o = eframe::egui_wgpu::WgpuConfiguration::default();
+        if let (true, eframe::egui_wgpu::WgpuSetup::CreateNew(new)) = (std::env::var_os("WEBFIXER_SOFTWARE").is_some(), &mut o.wgpu_setup) {
+            new.native_adapter_selector = Some(std::sync::Arc::new(|all: &[wgpu::Adapter], _: Option<&wgpu::Surface<'_>>| {
+                all.iter().find(|a| a.get_info().device_type == wgpu::DeviceType::Cpu).cloned().ok_or_else(|| "no software adapter".into())
+            }));
+        }
+        o
+    };
     let options = eframe::NativeOptions {
+        #[cfg(debug_assertions)]
+        wgpu_options,
         viewport: egui::ViewportBuilder::default().with_inner_size([860.0, 700.0]).with_min_inner_size([600.0, 420.0]).with_icon(icon),
         ..Default::default()
     };

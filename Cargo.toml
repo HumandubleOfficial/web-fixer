@@ -1,11 +1,17 @@
 [package]
 name = "webfixer"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
+description = "Repairs websites that fail in Firefox and tunes its settings"
+license = "MIT"
+repository = "https://github.com/HumandubleOfficial/web-fixer"
+publish = false
 
 [dependencies]
 base64 = "0.23"
-eframe = { version = "0.38.1", default-features = false, features = ["default_fonts", "glow", "accesskit"] }
+# wgpu: draws with DirectX 12, which has a software fallback; OpenGL is missing on many virtual machines
+eframe = { version = "0.38.1", default-features = false, features = ["default_fonts", "wgpu_no_default_features", "accesskit"] }
+wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "dx12", "wgsl"] }
 # windows-native: pure Rust backend, no C library to build
 hidapi = { version = "2.6", default-features = false, features = ["windows-native"] }
 rusqlite = { version = "0.44.0", default-features = false, features = ["bundled"] }
