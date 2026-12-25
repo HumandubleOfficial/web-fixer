@@ -180,7 +180,8 @@ function look() {
     // Includes scripts loaded later by other scripts.
     scripts: [...new Set([...[...document.scripts].map(s => s.src),
       ...performance.getEntriesByType("resource").map(r => r.name).filter(u => /\.m?js(\?|$)/.test(u))])].filter(Boolean),
-    wantsChrome: /(unsupported browser|browser (is )?(not |un)supported|(use|switch to|try|download|install|open (it )?in)\b[^.\n]{0,50}\b(google )?chrome\b)/i.exec(text)?.[0] ?? "",
+    // Only filler words may stand between "use" and "Chrome", so articles that merely mention Chrome don't match.
+    wantsChrome: /unsupported browser|browser (is )?(not |un)supported|\bworks? on [^.\n]{0,40}\b(in|with) (google )?chrome\b|\b(use|switch to|try|download|install|open (it |this page )?in|works? (best )?(in|with)|supported (in|on|by))\s+((a|an|the|another|different|supported|compatible|modern|desktop|latest|newest|recent|versions? of|browser|browsers|like|such|as|either|google|microsoft|edge|safari|opera|or|and)[\s,:]+){0,9}chrome\b/i.exec(text)?.[0].replace(/\s+/g, " ") ?? "",
     google: !!document.querySelector('script[src*="accounts.google.com/gsi"], iframe[src*="accounts.google.com"], a[href*="accounts.google.com/o/oauth2"]'),
     scrollLocked: locked && tall > innerHeight + 100,
   };
@@ -225,9 +226,19 @@ const loaded = id => new Promise(done => {
 async function openAndCheck(url) {
   if (!/^(https:\/\/|http:\/\/localhost[:/])/.test(url)) return;
   const tab = await browser.tabs.create({ url });
-  await loaded(tab.id);
-  await new Promise(r => setTimeout(r, 2500)); // late scripts
-  await check(await browser.tabs.get(tab.id));
+  try {
+    await loaded(tab.id);
+    // Many sites load their real code after the page is "complete". Wait until nothing new has arrived for 2.5 seconds.
+    for (let before = -1, i = 0; i < 6; i++) {
+      const [{ result }] = await browser.scripting.executeScript({ target: { tabId: tab.id }, func: () => performance.getEntriesByType("resource").length });
+      if (result === before) break;
+      before = result;
+      await new Promise(r => setTimeout(r, 2500));
+    }
+    await check(await browser.tabs.get(tab.id));
+  } catch (e) {
+    await ask({ cmd: "report", url, findings: [{ kind: "failed", detail: String(e.message ?? e) }] });
+  }
 }
 
 browser.browserAction.onClicked.addListener(async tab => {

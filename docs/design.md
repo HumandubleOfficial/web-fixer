@@ -1,5 +1,12 @@
 # Web Fixer: a Rust app that fixes broken sites in Firefox and tunes it
 
+## What changed while building
+
+- **Per-site tracking protection and popups** no longer use `policies.json`. Testing showed that an exception for one site switched tracking protection off everywhere and locked it. The app now writes the permission Firefox's own shield button uses, so there is no admin prompt and no "managed" notice.
+- **Speed tweaks:** only the per-server connection limit helped (971 ms to 592 ms for 90 files over HTTP/1.1). It made no measurable difference on Wikipedia or MDN. Buffer and graphics settings did nothing and were dropped.
+- **Grants, filters and the blocklist** all live in the Rust host, so the helper has no `lib.js`.
+- **Google sign-in stays unspoofed:** "Act as Chrome" never changes requests to `accounts.google.com`.
+
 ## Context
 
 Some sites fail in Firefox. You want one Windows app that fixes them and also makes Firefox as secure and fast as possible. It is meant for public release.

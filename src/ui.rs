@@ -17,6 +17,18 @@ use std::{
 
 const ACCENT: Color32 = Color32::from_rgb(0xB0, 0x43, 0x12);
 
+/// Sites that need WebHID. Each was opened in Firefox 162 with the fix off and on.
+const KNOWN_HID: &[(&str, &str)] = &[
+    ("hub.gravastar1.com", "GravaStar V series"),
+    ("support.gravastar.com", "GravaStar K series"),
+    ("launcher.keychron.com", "Keychron"),
+    ("wootility.io", "Wooting"),
+    ("usevia.app", "VIA keyboards"),
+    ("vial.rocks", "Vial keyboards"),
+    ("drunkdeer-antler.com", "DrunkDeer"),
+    ("www.qmk.top", "qmk.top web driver"),
+];
+
 #[derive(PartialEq, Clone, Copy)]
 enum Tab {
     Sites,
@@ -70,6 +82,8 @@ fn explain(kind: &str, detail: &str) -> (String, &'static str) {
             "If the sign-in window doesn't open or stays blank, allow popups. If that isn't enough, turn tracking protection off here."),
         "google-coop" => ("Google sign-in may never finish here, because the site cuts itself off from the sign-in window (COOP: same-origin).".into(),
             "This is a mistake on the site. Use another sign-in method, or report it to the site."),
+        "failed" => ("The page didn't open, so it couldn't be checked.".into(),
+            "Check the address and your connection, then try again."),
         "unread" => (format!("{detail} script file(s) could not be read, so this check may have missed something."), ""),
         _ => (kind.into(), ""),
     }
@@ -94,6 +108,10 @@ impl App {
             }
             s.spacing.item_spacing = egui::vec2(8.0, 7.0);
             s.spacing.button_padding = egui::vec2(11.0, 5.0);
+            // egui's default grey is too faint to read comfortably.
+            let dark = s.visuals.dark_mode;
+            s.visuals.widgets.noninteractive.fg_stroke.color = Color32::from_gray(if dark { 222 } else { 35 });
+            s.visuals.weak_text_color = Some(Color32::from_gray(if dark { 172 } else { 88 }));
             s.visuals.selection.bg_fill = ACCENT;
             s.visuals.selection.stroke.color = Color32::WHITE;
         });
@@ -168,6 +186,11 @@ impl App {
                     None => self.message = Some((false, "That isn't a site address. Copy it from Firefox's address bar.".into())),
                 }
             }
+            if self.site.is_some() && ui.button("All sites").clicked() {
+                self.site = None;
+                self.address.clear();
+                self.message = None;
+            }
         });
 
         let Some(host) = self.site.clone() else {
@@ -184,6 +207,25 @@ impl App {
                         self.refresh();
                     }
                 }
+            }
+            let off = |h: &str| !self.now.state.sites.get(h).is_some_and(|s| s.hid);
+            let more: Vec<_> = KNOWN_HID.iter().filter(|(h, _)| off(h)).collect();
+            if !more.is_empty() {
+                ui.add_space(8.0);
+                ui.strong("Device sites that need a fix in Firefox");
+                egui::Grid::new("known").num_columns(3).min_row_height(28.0).show(ui, |ui| {
+                    for (host, name) in more {
+                        ui.label(*name);
+                        ui.label(*host);
+                        // Named per site, so a screen reader doesn't read the same button eight times.
+                        let button = ui.button("Turn on");
+                        button.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Turn on {name}")));
+                        if button.clicked() {
+                            self.save("Turned on. Reload the page in Firefox.", |s| s.sites.entry((*host).into()).or_default().hid = true);
+                        }
+                        ui.end_row();
+                    }
+                });
             }
             return;
         };
@@ -372,7 +414,7 @@ impl App {
             }
         });
         ui.add_space(8.0);
-        ui.weak("Don't update keyboard firmware through Firefox. An interrupted update can leave the keyboard unusable. Use Edge or Chrome for that.");
+        ui.label("Don't update keyboard firmware through Firefox. An interrupted update can leave the keyboard unusable. Use Edge or Chrome for that.");
     }
 
     fn setup(&mut self, ui: &mut Ui) {
@@ -458,8 +500,9 @@ impl eframe::App for App {
 pub fn run(problem: Option<String>) -> io::Result<()> {
     // Already open: that window comes forward when it sees `show`.
     let Some(claim) = state::claim("window.lock")? else { return Ok(()) };
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../helper/icon.png")).map_err(io::Error::other)?;
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([640.0, 720.0]).with_min_inner_size([460.0, 400.0]),
+        viewport: egui::ViewportBuilder::default().with_inner_size([640.0, 720.0]).with_min_inner_size([460.0, 400.0]).with_icon(icon),
         ..Default::default()
     };
     let start = |cc: &eframe::CreationContext<'_>| {

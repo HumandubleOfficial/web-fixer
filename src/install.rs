@@ -13,16 +13,17 @@ fn dir() -> io::Result<PathBuf> {
     Ok(PathBuf::from(base).join("WebFixer"))
 }
 
-const HELPER: &[(&str, &str)] = &[
-    ("manifest.json", include_str!("../helper/manifest.json")),
-    ("background.js", include_str!("../helper/background.js")),
-    ("bridge.js", include_str!("../helper/bridge.js")),
-    ("hid-page.js", include_str!("../helper/hid-page.js")),
-    ("chrome-page.js", include_str!("../helper/chrome-page.js")),
-    ("scroll.css", include_str!("../helper/scroll.css")),
-    ("picker.html", include_str!("../helper/picker.html")),
-    ("picker.css", include_str!("../helper/picker.css")),
-    ("picker.js", include_str!("../helper/picker.js")),
+const HELPER: &[(&str, &[u8])] = &[
+    ("icon.png", include_bytes!("../helper/icon.png")),
+    ("manifest.json", include_bytes!("../helper/manifest.json")),
+    ("background.js", include_bytes!("../helper/background.js")),
+    ("bridge.js", include_bytes!("../helper/bridge.js")),
+    ("hid-page.js", include_bytes!("../helper/hid-page.js")),
+    ("chrome-page.js", include_bytes!("../helper/chrome-page.js")),
+    ("scroll.css", include_bytes!("../helper/scroll.css")),
+    ("picker.html", include_bytes!("../helper/picker.html")),
+    ("picker.css", include_bytes!("../helper/picker.css")),
+    ("picker.js", include_bytes!("../helper/picker.js")),
 ];
 
 pub fn helper_dir() -> io::Result<PathBuf> {
@@ -53,8 +54,8 @@ pub fn install() -> io::Result<PathBuf> {
         let _ = fs::remove_file(&old);
     }
     fs::create_dir_all(helper_dir()?)?;
-    for (name, text) in HELPER {
-        write_atomic(&helper_dir()?.join(name), text.as_bytes())?;
+    for (name, data) in HELPER {
+        write_atomic(&helper_dir()?.join(name), data)?;
     }
     let manifest = dir.join("webfixer.json");
     let body = json!({

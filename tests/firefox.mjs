@@ -28,7 +28,7 @@ export async function firefox({ sites = {}, grants = [], prefs = {}, headless = 
 
   // Registers a copy inside the throwaway folder. Put back afterwards if the app was installed for real.
   const env = { ...process.env, APPDATA: appdata, LOCALAPPDATA: local, WEBFIXER_NO_WINDOW: "1", MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1" }; // lets tests reach the picker window
-  const exe = resolve("target/debug/webfixer.exe");
+  const exe = resolve(process.env.WEBFIXER_EXE ?? "target/debug/webfixer.exe");
   if (helper) execFileSync(exe, ["--install"], { env });
 
   const ff = spawn(browser,
