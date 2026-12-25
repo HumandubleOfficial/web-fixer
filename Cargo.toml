@@ -1,0 +1,12 @@
+[package]
+name = "webfixer"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+base64 = "0.23"
+# windows-native: pure Rust backend, no C library to build
+hidapi = { version = "2.6", default-features = false, features = ["windows-native"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+winreg = "0.56"

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Choose a device</title>
+<link rel="stylesheet" href="picker.css">
+<form id="form">
+  <h1><span id="host"></span> wants to connect to a device</h1>
+  <fieldset>
+    <legend>Devices on this PC</legend>
+    <div id="list"></div>
+    <p id="empty" hidden>No matching device found. Connect it with a cable or its 2.4G receiver. Bluetooth usually doesn't work here.</p>
+  </fieldset>
+  <p class="note">The site will be able to read and change this device's settings. Don't update firmware here: use Chrome or Edge for that.</p>
+  <div class="buttons">
+    <button type="button" id="cancel">Cancel</button>
+    <button id="connect" disabled>Connect</button>
+  </div>
+</form>
+<script src="picker.js"></script>
+</html>
