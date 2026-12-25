@@ -7,6 +7,22 @@
 - **Grants, filters and the blocklist** all live in the Rust host, so the helper has no `lib.js`.
 - **Google sign-in stays unspoofed:** "Act as Chrome" never changes requests to `accounts.google.com`.
 
+## Second round: reports, speed, window
+
+- **Reports.** Mozilla's Bugzilla had 2,112 open site reports on 2026-12-25, 1,547 of them affecting Windows. We opened the reported sites that refuse Firefox with "Act as Chrome" off and on, plus those missing WebHID or file windows. Only sites that changed went into `src/known.rs`. Most other reports (slow menus, broken layout, failed logins) have a cause in one site and no general fix. Left out because they still refuse with the fix on: VGN, Moondrop, WLMouse.
+- **Speed.** No new setting was worth adding. Request pacing, `content.notify.interval` and turning off start-page stories made no difference. `nglayout.initialpaint.delay=0` saved 5 ms. Blocking autoplay had no consistent effect.
+- **Strict tracking protection** is not a speed setting. Median load in ms, five rounds, with a second default Firefox as control:
+
+  | Site | Default | Control | Strict |
+  |---|---|---|---|
+  | edition.cnn.com | 2457 | 2796 | 1252 |
+  | independent.co.uk | 829 | 938 | 535 |
+  | ign.com | 1623 | 945 | 2072 |
+  | dailymail.co.uk | 2177 | 1645 | 2735 |
+  | theguardian.com | 384 | 300 | 451 |
+
+- **Window.** Side navigation, a searchable list of known sites, and each finding next to the switch that fixes it. Green only means "on or working" and amber only means "needs attention". Changes that need Firefox closed now wait for it, also when the window is minimized.
+
 ## Context
 
 Some sites fail in Firefox. You want one Windows app that fixes them and also makes Firefox as secure and fast as possible. It is meant for public release.

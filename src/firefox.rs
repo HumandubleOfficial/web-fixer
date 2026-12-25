@@ -212,7 +212,7 @@ pub fn reset(profile: &Path, pref: &str) -> io::Result<()> {
 }
 
 /// Per-site switches, stored exactly as Firefox's own shield button and popup prompt store them.
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub enum SitePermission {
     TrackingProtectionOff,
     PopupsAllowed,

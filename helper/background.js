@@ -54,6 +54,7 @@ function applySites() {
     });
     for (const [host, s] of Object.entries(sites)) {
       if (s.chrome) add("chrome", host, "chrome-page.js", "MAIN");
+      if (s.files) add("files", host, "files-page.js", "MAIN");
       if (s.scroll) {
         add("scroll", host);
         const last = scripts.at(-1);
@@ -205,6 +206,7 @@ async function check(tab) {
   if (/navigator\.hid\b|["']hid["']\s*in\s*navigator/.test(code)) add("webhid");
   if (/navigator\.usb\b|["']usb["']\s*in\s*navigator/.test(code)) add("webusb");
   if (/navigator\.bluetooth\b|["']bluetooth["']\s*in\s*navigator/.test(code)) add("bluetooth");
+  if (/\bshow(OpenFile|SaveFile|Directory)Picker\b/.test(code)) add("files");
   if (page.wantsChrome) add("chrome", page.wantsChrome);
   if (page.scrollLocked) add("scroll");
   if (net?.tracking.size) add("tracking", [...net.tracking].slice(0, 6).join(", "));

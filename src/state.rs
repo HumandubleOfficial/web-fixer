@@ -9,6 +9,7 @@ pub struct Site {
     pub hid: bool,
     pub chrome: bool,
     pub scroll: bool,
+    pub files: bool,
 }
 
 /// One device a site may use. Devices without a serial number match by name instead.

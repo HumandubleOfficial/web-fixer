@@ -20,6 +20,7 @@ const HELPER: &[(&str, &[u8])] = &[
     ("bridge.js", include_bytes!("../helper/bridge.js")),
     ("hid-page.js", include_bytes!("../helper/hid-page.js")),
     ("chrome-page.js", include_bytes!("../helper/chrome-page.js")),
+    ("files-page.js", include_bytes!("../helper/files-page.js")),
     ("scroll.css", include_bytes!("../helper/scroll.css")),
     ("picker.html", include_bytes!("../helper/picker.html")),
     ("picker.css", include_bytes!("../helper/picker.css")),

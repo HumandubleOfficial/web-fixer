@@ -6,6 +6,7 @@ mod firefox;
 mod hid;
 mod host;
 mod install;
+mod known;
 mod state;
 mod tweaks;
 mod ui;

@@ -5,14 +5,17 @@ A Windows app that repairs websites that don't work in Firefox, and makes Firefo
 ## What it does
 
 **Sites**
-- **Keyboard and device access.** Adds WebHID, which Firefox lacks, so keyboard configuration sites can find your device. Tested end to end with a GravaStar Mercury V75. Keychron, Wooting, VIA, Vial, DrunkDeer and qmk.top pages were confirmed to load with the fix on, without testing their hardware.
+- **23 known sites** that fail in Firefox, each with a switch. We opened every one with the fix off and on. The list is in `src/known.rs`.
+- **Keyboard and device access.** Adds WebHID, which Firefox lacks, so keyboard and mouse configuration sites can find your device. Tested end to end with a GravaStar Mercury V75 only. For other brands we confirmed that the page finds WebHID, not that the hardware works.
 - **Act as Chrome** on one site, for pages that refuse Firefox.
-- **Restore scrolling** when a page is stuck.
+- **Open files and folders.** Adds Chrome's file windows for web editors. Folders open read-only, and saving downloads a copy, because Firefox gives pages no way to write to your files.
+- **Unlock scrolling** when a page is stuck.
 - **Allow popups** or **turn off tracking protection** for one site. Both can help when Google sign-in fails.
-- **Check in Firefox** looks at a page and says what is probably wrong. **Open in Edge** is the way out when nothing helps.
+- **Check this site** looks at a page and says what is probably wrong. **Open in Edge** is the way out when nothing helps.
 
-**Tweaks**
-- Two presets, Balanced and Maximum, or pick settings one by one. *None* puts back what you had.
+**Speed and safety**
+- Two presets, Balanced and Maximum, or pick settings one by one. *Off* puts back what you had.
+- If Firefox is open, changes wait and are applied when you close it. Keep the app open until then.
 - Only tweaks that did something in testing are included. Popular "speed" settings with no measurable effect were left out.
 
 **Devices** lists which site may use which device, and lets you take that back.
@@ -24,7 +27,7 @@ A Windows app that repairs websites that don't work in Firefox, and makes Firefo
 
 Firefox forgets a temporary add-on when it closes. Installing it for good needs a copy signed by Mozilla.
 
-To remove: turn all tweaks off, run `webfixer.exe --uninstall`, remove the add-on, then delete `%LOCALAPPDATA%\WebFixer` and `%APPDATA%\WebFixer`.
+To remove: set Speed and safety to Off and apply, run `webfixer.exe --uninstall`, remove the add-on, then delete `%LOCALAPPDATA%\WebFixer` and `%APPDATA%\WebFixer`.
 
 ## Safety
 
@@ -53,6 +56,7 @@ cargo test
 node tests/host.mjs           # real devices, sends them nothing
 node tests/hid.e2e.mjs        # WebHID in a throwaway Firefox
 node tests/sites.e2e.mjs      # site fixes and page check
+node tests/files.e2e.mjs      # file and folder windows
 node tests/tweaks.e2e.mjs     # tweaks and undo
 node tests/gravastar.e2e.mjs  # live Gravastar site, needs the keyboard
 node tests/speed.mjs          # tweak benchmark, run it alone

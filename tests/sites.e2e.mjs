@@ -6,7 +6,7 @@ import { firefox, until, sleep } from "./firefox.mjs";
 
 let agent, hints;
 const server = createServer((q, r) => {
-  if (q.url.startsWith("/app.js")) return r.end("if ('hid' in navigator) navigator.hid.getDevices()");
+  if (q.url.startsWith("/app.js")) return r.end("if ('hid' in navigator) navigator.hid.getDevices(); if (window.showOpenFilePicker) showOpenFilePicker()");
   if (q.url === "/favicon.ico") return r.writeHead(404).end();
   agent = q.headers["user-agent"];
   hints = q.headers["sec-ch-ua"];
@@ -32,7 +32,7 @@ try {
   let r = await check(1, site + "/?private=1");
   console.log(r);
   const kinds = r.findings.map(x => x.kind);
-  for (const k of ["webhid", "chrome", "scroll", "tracking", "google-coop"]) assert(kinds.includes(k), "missed " + k);
+  for (const k of ["webhid", "files", "chrome", "scroll", "tracking", "google-coop"]) assert(kinds.includes(k), "missed " + k);
   assert(!r.url.includes("private"), "the query is never stored");
 
   f.setState({ ...f.state(), show: null });
