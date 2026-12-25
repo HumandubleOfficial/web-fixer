@@ -31,7 +31,7 @@ Windows may say it protected your PC, because the app isn't signed with a paid c
 
 To update, run the new `webfixer.exe`, then restart Firefox and load the helper again.
 
-Firefox forgets a temporary add-on when it closes. Installing it for good needs a copy signed by Mozilla.
+Firefox forgets a temporary add-on when it closes. Installing it for good needs a copy signed by Mozilla; [docs/mozilla.md](docs/mozilla.md) has the steps.
 
 To remove: set Speed and safety to Off and apply, run `webfixer.exe --uninstall`, remove the add-on, then delete `%LOCALAPPDATA%\WebFixer` and `%APPDATA%\WebFixer`.
 
@@ -44,7 +44,7 @@ To remove: set Speed and safety to Off and apply, run `webfixer.exe --uninstall`
 
 ## Privacy
 
-Web Fixer sends nothing to anyone. It has no accounts and no analytics. Site fixes, device permissions, the last check of each site (address without its query, and the findings) and speed results stay in `%APPDATA%\WebFixer`. *Measure* opens three public pages in Firefox: Wikipedia, MDN and mozilla.org.
+Web Fixer sends nothing to anyone. The helper passes page addresses and findings to the app on your own PC. It has no accounts and no analytics. Site fixes, device permissions, the last check of each site (address without its query, and the findings) and speed results stay in `%APPDATA%\WebFixer`. *Measure* opens three public pages in Firefox: Wikipedia, MDN and mozilla.org.
 
 ## Limits
 
