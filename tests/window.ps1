@@ -21,7 +21,7 @@ function Find-Named($from, $name, $scope) {
 }
 $app = Start-Process $exe -PassThru
 try {
-  $window = Find-Named $ui::RootElement "Web Fixer" "Children"
+  $window = Find-Named $ui::RootElement "Xenon Web Fixer" "Children"
   $switch = Find-Named $window "Keyboard and device access, Keychron Launcher" "Descendants"
   $pattern = $null
   if ($switch.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref] $pattern)) { $pattern.Toggle() }

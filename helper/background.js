@@ -26,7 +26,7 @@ function connectHost() {
     }
   });
   host.onDisconnect.addListener(p => {
-    hostError = p.error?.message ?? "The Web Fixer app stopped.";
+    hostError = p.error?.message ?? "The Xenon Web Fixer app stopped.";
     host = null;
     for (const done of waiting.values()) done({ error: "NetworkError" });
     waiting.clear();
@@ -247,7 +247,7 @@ browser.browserAction.onClicked.addListener(async tab => {
   const badge = text => browser.browserAction.setBadgeText({ text, tabId: tab.id });
   if (!host) {
     badge("!");
-    browser.browserAction.setTitle({ tabId: tab.id, title: `The Web Fixer app isn't answering. Open it once, then try again. ${hostError}` });
+    browser.browserAction.setTitle({ tabId: tab.id, title: `The Xenon Web Fixer app isn't answering. Open it once, then try again. ${hostError}` });
     return;
   }
   badge("\u2026");

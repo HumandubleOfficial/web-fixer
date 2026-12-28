@@ -1,4 +1,4 @@
-# Web Fixer: a Rust app that fixes broken sites in Firefox and tunes it
+# Xenon Web Fixer: a Rust app that fixes broken sites in Firefox and tunes it
 
 ## What changed while building
 
@@ -40,7 +40,7 @@ What the research found:
 - Windows first. Interface in `egui`, so it stays a single `.exe`.
 - The helper asks once for access to HTTPS sites, but only runs code on sites you turn on.
 - Two presets: **Balanced** (default, avoids breaking sites) and **Maximum** (stronger, may break some).
-- Working name "Web Fixer". Check Mozilla's trademark rules before using "Firefox" in it.
+- Named "Xenon Web Fixer". Mozilla's trademark rules bar "Firefox" from app names; an add-on may only be called "... for Firefox".
 
 ## What you see
 

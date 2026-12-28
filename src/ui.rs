@@ -612,7 +612,7 @@ impl App {
     fn sidebar(&mut self, ui: &mut Ui) {
         let c = colors(ui);
         ui.add_space(6.0);
-        ui.label(heading("Web Fixer", 21.0));
+        ui.label(heading("Xenon Web Fixer", 21.0));
         ui.add_space(12.0);
         for (tab, name) in [(Tab::Sites, "Sites"), (Tab::Tweaks, "Speed and safety"), (Tab::Devices, "Devices")] {
             let here = self.tab == tab && !self.show_setup;
@@ -732,7 +732,7 @@ pub fn run(problem: Option<String>) -> io::Result<()> {
         app.message = problem.map(|p| (false, p)).or(app.message);
         Ok(Box::new(app) as Box<dyn eframe::App>)
     };
-    eframe::run_native("Web Fixer", options, Box::new(start)).map_err(|e| io::Error::other(e.to_string()))
+    eframe::run_native("Xenon Web Fixer", options, Box::new(start)).map_err(|e| io::Error::other(e.to_string()))
 }
 
 #[cfg(test)]

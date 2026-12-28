@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
-  "name": "Web Fixer Helper",
-  "version": "0.2.0",
-  "description": "Lets the Web Fixer app repair sites you turn on: keyboard and device access, acting as Chrome, and locked scrolling.",
+  "name": "Xenon Web Fixer for Firefox",
+  "version": "0.3.0",
+  "description": "Lets the Xenon Web Fixer app repair sites you turn on: keyboard and device access, acting as Chrome, and locked scrolling.",
   "browser_specific_settings": {
     "gecko": {
       "id": "helper@webfixer.local",
@@ -13,5 +13,5 @@
   "permissions": ["scripting", "nativeMessaging", "webRequest", "webRequestBlocking", "https://*/*", "http://localhost/*"],
   "background": { "scripts": ["background.js"] },
   "icons": { "128": "icon.png" },
-  "browser_action": { "default_icon": "icon.png", "default_title": "Check this page with Web Fixer" }
+  "browser_action": { "default_icon": "icon.png", "default_title": "Check this page with Xenon Web Fixer" }
 }

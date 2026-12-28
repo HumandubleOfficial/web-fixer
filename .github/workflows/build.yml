@@ -55,4 +55,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh run download "$GITHUB_RUN_ID" --name webfixer
-          gh release create "$GITHUB_REF_NAME" webfixer.exe --verify-tag --title "Web Fixer ${GITHUB_REF_NAME#v}" --generate-notes
+          mv webfixer.exe XenonWebFixer.exe
+          gh release create "$GITHUB_REF_NAME" XenonWebFixer.exe --verify-tag --title "Xenon Web Fixer ${GITHUB_REF_NAME#v}" --generate-notes

@@ -1,10 +1,10 @@
 [package]
 name = "webfixer"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 description = "Repairs websites that fail in Firefox and tunes its settings"
 license = "MIT"
-repository = "https://github.com/HumandubleOfficial/web-fixer"
+repository = "https://github.com/HumandubleOfficial/xenon-web-fixer"
 publish = false
 
 [dependencies]

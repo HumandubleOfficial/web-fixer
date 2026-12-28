@@ -18,11 +18,11 @@ The add-on ID `helper@webfixer.local` and the version numbers can't be reused or
 
 ## Summary
 
-Lets the Web Fixer app for Windows repair sites you turn on: device access, file windows, "use Chrome" blocks and locked scrolling. Needs the free app.
+Lets the Xenon Web Fixer app for Windows repair sites you turn on: device access, file windows, "use Chrome" blocks and locked scrolling. Needs the free app.
 
 ## Description
 
-Some websites don't work in Firefox. This helper lets the free Web Fixer app for Windows fix the ones you choose:
+Some websites don't work in Firefox. This helper lets the free Xenon Web Fixer app for Windows fix the ones you choose:
 
 - Device access (WebHID), so keyboard and mouse setup pages can find your device. You pick the device, and each site gets only that one.
 - File and folder windows on sites that expect Chrome's.
@@ -31,15 +31,15 @@ Some websites don't work in Firefox. This helper lets the free Web Fixer app for
 
 Choose the toolbar button to check a page and see what is probably wrong.
 
-You need the Web Fixer app, 64-bit Windows 10 or 11, and Firefox 142 or newer. Get the app at https://github.com/HumandubleOfficial/web-fixer/releases/latest
+You need the Xenon Web Fixer app, 64-bit Windows 10 or 11, and Firefox 142 or newer. Get the app at https://github.com/HumandubleOfficial/xenon-web-fixer/releases/latest
 
-Web Fixer is not made or endorsed by Mozilla.
+Xenon Web Fixer is not made or endorsed by Mozilla.
 
 License: MIT
 
 ## Privacy policy
 
-The helper passes data only to the Web Fixer app on your own computer. Nothing is sent to the developer or anyone else.
+The helper passes data only to the Xenon Web Fixer app on your own computer. Nothing is sent to the developer or anyone else.
 
 - When you check a page, the app gets its address without the part after "?", and the findings. A finding can include a few words from the page, such as "please use Chrome", and the names of blocked sites.
 - When a site uses a device you allowed, the app gets the site's address and the messages between the site and the device.
@@ -48,9 +48,9 @@ The app keeps your site settings, device permissions and the last check of each 
 
 ## Notes for reviewers
 
-The helper needs its companion app, which is open source: https://github.com/HumandubleOfficial/web-fixer (Windows, Rust).
+The helper needs its companion app, which is open source: https://github.com/HumandubleOfficial/xenon-web-fixer (Windows, Rust).
 
-To test: run webfixer.exe from the latest release, restart Firefox with the helper installed, open any https page and choose the toolbar button. The result appears in the app.
+To test: run XenonWebFixer.exe from the latest release, restart Firefox with the helper installed, open any https page and choose the toolbar button. The result appears in the app.
 
 - nativeMessaging: talks to the app, which holds the settings and opens HID devices. Data goes only to that local program. It is declared as browsingActivity and websiteContent.
 - https://*/*: users can turn on a fix for any site. Page scripts are registered only for sites the user turned on, and all of them are bundled.

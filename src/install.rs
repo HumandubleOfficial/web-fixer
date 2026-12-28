@@ -40,7 +40,7 @@ pub fn install() -> io::Result<PathBuf> {
     let manifest = dir.join("webfixer.json");
     let body = json!({
         "name": "webfixer",
-        "description": "Web Fixer device access",
+        "description": "Xenon Web Fixer device access",
         "path": target,
         "type": "stdio",
         "allowed_extensions": [HELPER_ID],

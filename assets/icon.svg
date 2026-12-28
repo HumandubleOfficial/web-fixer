@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- The Xenon mark (an X around a spark) with one arm as a wrench. -->
+  <rect id="tile" x="8" y="8" width="240" height="240" rx="31" fill="#171315"/>
+  <g id="mark" transform="translate(128 128) scale(79)">
+    <path fill="#F22B4C" d="M-1-1H-.46L-.12-.534-.21-.21-.358-.12ZM1 1H.46L.12.534.21.21.358.12Z"/>
+    <g transform="rotate(45)" fill="#FF8A1F">
+      <path d="M-.17-1.47V-1.08L0-.98.17-1.08V-1.47A.45.45 0 0 1 .2-.69V-.36L0-.27-.2-.36V-.69A.45.45 0 0 1-.17-1.47Z"/>
+      <path d="M0 .27.2.36V1.2A.2.2 0 0 1-.2 1.2V.36Z"/>
+    </g>
+    <path fill="#fff" d="M0-.62.12 0 0 .62-.12 0ZM-.62 0 0-.12.62 0 0 .12Z"/>
+  </g>
+</svg>
