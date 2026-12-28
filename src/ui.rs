@@ -599,27 +599,14 @@ impl App {
 
     fn setup(&mut self, ui: &mut Ui) {
         ui.label(heading("Connect Firefox", 25.0));
-        ui.label("Site fixes run through a small helper add-on. Speed and safety settings work without it.");
+        ui.label("Site fixes run through a small helper add-on, signed by Mozilla. Speed and safety settings work without it.");
         ui.add_space(6.0);
-        for (n, step) in [
-            "In Firefox, open about:debugging#/runtime/this-firefox",
-            "Choose \u{201c}Load Temporary Add-on\u{201d}.",
-            "Pick manifest.json in the helper folder.",
-        ].iter().enumerate() {
-            ui.label(format!("{}.  {step}", n + 1));
+        if ui.add(primary(ui, "Add to Firefox")).clicked() {
+            let r = install::open_in_firefox(install::HELPER_PAGE);
+            self.done(r, "Opened in Firefox. Choose \u{201c}Add to Firefox\u{201d} on that page.");
         }
-        ui.horizontal(|ui| {
-            if ui.add(primary(ui, "Open helper folder")).clicked() {
-                let r = install::helper_dir().and_then(|d| Command::new("explorer.exe").arg(d).spawn().map(drop));
-                self.done(r, "Opened.");
-            }
-            if ui.button("Copy the address for step 1").clicked() {
-                ui.ctx().copy_text("about:debugging#/runtime/this-firefox".into());
-                self.message = Some((true, "Copied. Paste it into Firefox's address bar.".into()));
-            }
-        });
         ui.add_space(6.0);
-        ui.weak("Firefox forgets the helper when it closes, until Mozilla has signed it.");
+        ui.weak("You only do this once, and it updates by itself. If you already added it, open Firefox.");
     }
 
     fn sidebar(&mut self, ui: &mut Ui) {

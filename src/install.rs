@@ -2,33 +2,16 @@
 
 use crate::state::write_atomic;
 use serde_json::json;
-use std::{env, fs, io, path::PathBuf};
-use winreg::{RegKey, enums::HKEY_CURRENT_USER};
+use std::{env, fs, io, path::PathBuf, process::Command};
+use winreg::{RegKey, enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE}};
 
 const KEY: &str = r"Software\Mozilla\NativeMessagingHosts\webfixer";
 pub const HELPER_ID: &str = "helper@webfixer.local";
+pub const HELPER_PAGE: &str = "https://addons.mozilla.org/firefox/addon/web-fixer-helper/";
 
 fn dir() -> io::Result<PathBuf> {
     let base = env::var_os("LOCALAPPDATA").ok_or_else(|| io::Error::other("LOCALAPPDATA is not set"))?;
     Ok(PathBuf::from(base).join("WebFixer"))
-}
-
-const HELPER: &[(&str, &[u8])] = &[
-    ("icon.png", include_bytes!("../helper/icon.png")),
-    ("manifest.json", include_bytes!("../helper/manifest.json")),
-    ("background.js", include_bytes!("../helper/background.js")),
-    ("bridge.js", include_bytes!("../helper/bridge.js")),
-    ("hid-page.js", include_bytes!("../helper/hid-page.js")),
-    ("chrome-page.js", include_bytes!("../helper/chrome-page.js")),
-    ("files-page.js", include_bytes!("../helper/files-page.js")),
-    ("scroll.css", include_bytes!("../helper/scroll.css")),
-    ("picker.html", include_bytes!("../helper/picker.html")),
-    ("picker.css", include_bytes!("../helper/picker.css")),
-    ("picker.js", include_bytes!("../helper/picker.js")),
-];
-
-pub fn helper_dir() -> io::Result<PathBuf> {
-    Ok(dir()?.join("helper"))
 }
 
 pub fn install() -> io::Result<PathBuf> {
@@ -54,10 +37,6 @@ pub fn install() -> io::Result<PathBuf> {
         write_atomic(&target, &current)?;
         let _ = fs::remove_file(&old);
     }
-    fs::create_dir_all(helper_dir()?)?;
-    for (name, data) in HELPER {
-        write_atomic(&helper_dir()?.join(name), data)?;
-    }
     let manifest = dir.join("webfixer.json");
     let body = json!({
         "name": "webfixer",
@@ -71,6 +50,16 @@ pub fn install() -> io::Result<PathBuf> {
     Ok(target)
 }
 
+/// Opens a page in Firefox, even when another browser is the default.
+pub fn open_in_firefox(url: &str) -> io::Result<()> {
+    let key = r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\firefox.exe";
+    let exe: String = [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE]
+        .into_iter()
+        .find_map(|root| RegKey::predef(root).open_subkey(key).ok()?.get_value("").ok())
+        .ok_or_else(|| io::Error::other("Firefox wasn't found. Install it from mozilla.org first."))?;
+    Command::new(exe).arg(url).spawn().map(drop)
+}
+
 /// Stops Firefox from starting the program. Settings stay, so installing again restores them.
 pub fn uninstall() -> io::Result<()> {
     match RegKey::predef(HKEY_CURRENT_USER).delete_subkey_all(KEY) {
@@ -80,20 +69,5 @@ pub fn uninstall() -> io::Result<()> {
     match fs::remove_file(dir()?.join("webfixer.json")) {
         Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
         _ => Ok(()),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::HELPER;
-
-    #[test]
-    fn every_helper_file_is_packed() {
-        let files = std::fs::read_dir("helper").unwrap();
-        let mut on_disk: Vec<_> = files.map(|f| f.unwrap().file_name().into_string().unwrap()).collect();
-        let mut packed: Vec<_> = HELPER.iter().map(|h| h.0.to_owned()).collect();
-        on_disk.sort();
-        packed.sort();
-        assert_eq!(on_disk, packed);
     }
 }

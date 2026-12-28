@@ -1,6 +1,6 @@
 [package]
 name = "webfixer"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "Repairs websites that fail in Firefox and tunes its settings"
 license = "MIT"

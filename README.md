@@ -25,13 +25,11 @@ A Windows app that repairs websites that don't work in Firefox, and makes Firefo
 You need 64-bit Windows 10 or 11 and Firefox 142 or newer from [mozilla.org](https://www.mozilla.org/firefox/). Nothing else has to be installed, and no admin rights are needed.
 
 1. Download `webfixer.exe` from the [latest release](https://github.com/HumandubleOfficial/web-fixer/releases/latest) and run it. It copies itself to `%LOCALAPPDATA%\WebFixer` and tells Firefox where it is.
-2. Add the helper to Firefox: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and pick `manifest.json` in `%LOCALAPPDATA%\WebFixer\helper`. Speed and safety settings work without this step.
+2. Add the [Web Fixer Helper](https://addons.mozilla.org/firefox/addon/web-fixer-helper/) to Firefox. **Connect Firefox** in the app opens that page. Speed and safety settings work without this step.
 
 Windows may say it protected your PC, because the app isn't signed with a paid certificate. If you downloaded it from the release page above, choose **More info**, then **Run anyway**. You can also build it yourself.
 
-To update, run the new `webfixer.exe`, then restart Firefox and load the helper again.
-
-Firefox forgets a temporary add-on when it closes. Installing it for good needs a copy signed by Mozilla; [docs/mozilla.md](docs/mozilla.md) has the steps.
+To update, run the new `webfixer.exe`, then restart Firefox. The helper updates by itself.
 
 To remove: set Speed and safety to Off and apply, run `webfixer.exe --uninstall`, remove the add-on, then delete `%LOCALAPPDATA%\WebFixer` and `%APPDATA%\WebFixer`.
 
@@ -72,7 +70,9 @@ npx web-ext lint --source-dir helper
 
 `src/` is the app and the program Firefox starts, `helper/` is the add-on, and `docs/design.md` explains the choices.
 
-GitHub builds and tests every change. To publish a version, update it in `Cargo.toml` and `helper/manifest.json`, then push a matching tag such as `v0.2.0`.
+GitHub builds and tests every change. To publish a version, update it in `Cargo.toml`, then push a matching tag such as `v0.2.1`.
+
+The helper has its own version in `helper/manifest.json`. Raise it only when the helper changes, then send it to Mozilla: [docs/mozilla.md](docs/mozilla.md). To try a change before that, load `helper/manifest.json` through `about:debugging#/runtime/this-firefox`.
 
 ## License
 

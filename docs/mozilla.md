@@ -1,6 +1,8 @@
 # Getting the helper signed by Mozilla
 
-Firefox keeps an add-on after a restart only when Mozilla has signed it. Do this once, then again for each new helper version.
+Firefox keeps an add-on after a restart only when Mozilla has signed it. The helper is at <https://addons.mozilla.org/firefox/addon/web-fixer-helper/>.
+
+For a new version, do steps 1 and 2, then open the add-on at <https://addons.mozilla.org/developers/addons> and upload the zip as a new version. The full list is how the first version was sent.
 
 ## Steps
 
